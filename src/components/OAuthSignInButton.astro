@@ -1,0 +1,71 @@
+---
+import GoogleSvg from "@/svg/Google.svg";
+import KakaoSvg from "@/svg/kakao.svg";
+import NaverSvg from "@/svg/Naver.svg";
+import { cn } from "@/utils/cn";
+
+type Props = {
+  provider: "google" | "kakao" | "naver";
+};
+
+const { provider } = Astro.props;
+---
+
+<oauth-sign-in-button class="w-full max-w-[500px]" data-provider={provider}>
+  <button
+    class={cn(
+      "w-full cursor-pointer flex items-center justify-center px-4 py-4 rounded-xl",
+      provider === "google" && "bg-[#f2f2f2]",
+      provider === "kakao" && "bg-[#FEE500]",
+      provider === "naver" && "bg-[#03C75A] text-white"
+    )}
+  >
+    <span class="flex items-center space-x-2">
+      {
+        provider === "google" && (
+          <>
+            <GoogleSvg class="size-6" />
+            <span class="text-[#1f1f1f]">구글 로그인</span>
+          </>
+        )
+      }
+      {
+        provider === "kakao" && (
+          <>
+            <KakaoSvg class="size-6 text-black" />
+            <span class="text-black/85">카카오 로그인</span>
+          </>
+        )
+      }
+      {
+        provider === "naver" && (
+          <>
+            <NaverSvg class="size-6" />
+            <span>네이버 로그인</span>
+          </>
+        )
+      }
+    </span>
+  </button>
+</oauth-sign-in-button>
+
+<script>
+  import { authClient } from "@/lib/auth-client";
+
+  class OAuthSignInButton extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector("button");
+      button?.addEventListener("click", async () => {
+        const redirectOnSuccess =
+          new URL(window.location.href).searchParams.get("redirect") ?? "/";
+
+        await authClient.signIn.oauth2({
+          providerId: this.dataset.provider!,
+          callbackURL: redirectOnSuccess,
+        });
+      });
+    }
+  }
+
+  customElements.define("oauth-sign-in-button", OAuthSignInButton);
+</script>

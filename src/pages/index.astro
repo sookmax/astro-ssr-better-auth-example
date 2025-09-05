@@ -1,16 +1,55 @@
 ---
-
+import RootLayout from "@/layouts/RootLayout.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<RootLayout>
+  <div class="w-screen h-screen flex items-center justify-center">
+    {
+      Astro.locals.user ? (
+        <div class="w-full flex flex-col items-center space-y-12">
+          <h2>
+            안녕하세요, {Astro.locals.user.name} ({Astro.locals.user.provider})
+            님!
+          </h2>
+          <div class="w-full space-y-2 max-w-[500px] px-2">
+            <button
+              data-role="signout-button"
+              class="w-full cursor-pointer flex items-center justify-center space-x-2 px-4 py-4 rounded-xl bg-gray-200"
+            >
+              <span class="text-black/85">로그아웃</span>
+            </button>
+            <button
+              data-role="delete-user-button"
+              class="w-full cursor-pointer flex items-center justify-center space-x-2 px-4 py-4 rounded-xl bg-red-500"
+            >
+              <span class="text-white">계정삭제</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        <a href="/login">로그인</a>
+      )
+    }
+  </div>
+</RootLayout>
+<script>
+  import { authClient } from "@/lib/auth-client";
+
+  const signOutButton = document.querySelector('[data-role="signout-button"]');
+  signOutButton?.addEventListener("click", async () => {
+    const { data } = await authClient.getSession();
+    if (data?.user.provider) {
+      window.location.href = `/api/sign-out/${data.user.provider}`;
+    }
+  });
+
+  const deleteUserButton = document.querySelector(
+    '[data-role="delete-user-button"]'
+  );
+  deleteUserButton?.addEventListener("click", async () => {
+    await fetch("/api/account/delete", {
+      method: "DELETE",
+    });
+    window.location.href = "/";
+  });
+</script>

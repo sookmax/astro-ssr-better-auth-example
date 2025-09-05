@@ -1,0 +1,14 @@
+---
+import type { ComponentProps } from "astro/types";
+import OAuthSignInButton from "./OAuthSignInButton.astro";
+
+const providers: ComponentProps<typeof OAuthSignInButton>["provider"][] = [
+  "naver",
+  "kakao",
+  "google",
+];
+---
+
+<div class="w-full px-2 flex flex-col items-center justify-center gap-2">
+  {providers.map((provider) => <OAuthSignInButton provider={provider} />)}
+</div>
